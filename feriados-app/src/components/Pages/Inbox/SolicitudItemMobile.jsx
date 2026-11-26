@@ -18,8 +18,6 @@ function SolicitudItemMobile({
         handleVerAnulacion,
         acciones,
         handlePostergar,
-        isSubrogada,
-        subroganciaText,
         esNoLeida
     } = useSolicitudItem(solicitud, rutFuncionario, onActualizarSolicitud);
 
@@ -36,7 +34,6 @@ function SolicitudItemMobile({
                     <h6 className="card-title fw-bold mb-0 d-flex align-items-center gap-2">
                         <div>
                             <span className={`d-block text-dark ${esNoLeida ? 'fw-bolder' : ''}`}>{nombreFuncionario}</span>
-                            {isSubrogada && <small className="d-block text-info fw-normal" style={{ fontSize: '0.75rem' }}>{subroganciaText}</small>}
                         </div>
                         {tieneAnulacionPendiente && (
                             <span

@@ -4,10 +4,9 @@ import DetallesJefe from './DetallesJefe';
 import CrearDepartamentoModal from './CrearDepartamentoModal';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
-import { getDepartamentosList } from '../../../services/departamentosService';
+import { flattenTree, getDepartamentosList } from '../../../services/departamentosService';
 import './ArbolDepartamentos.css';
 
-const flattenTree = (nodes) => nodes.flatMap(node => [node, ...flattenTree(node.dependencias || [])]);
 
 const DepartamentosPage = () => {
     const [departamentos, setDepartamentos] = useState([]);

@@ -4,11 +4,11 @@ import SolicitudesPorMes from './InformesTab/SolicitudesPorMes';
 import SolicitudesPorDepartamento from './InformesTab/SolicitudesPorDepartamento';
 import { useInformesTab } from './InformesTab/useInformesTab';
 
-const InformesTab = () => {
+const InformesTab = ({ codDeptoUsuario }) => {
     const {
         filtroDepto, setFiltroDepto, filtroAnio, setFiltroAnio,
         informesData, loading, error,
-    } = useInformesTab();
+    } = useInformesTab(codDeptoUsuario);
 
     if (loading) {
         return <div className="text-center py-5 text-muted"><output className="spinner-border spinner-border-sm me-2"></output>Cargando informes...</div>;

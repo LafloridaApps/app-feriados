@@ -62,16 +62,12 @@ export const useSolicitudItem = (solicitud, rutFuncionario, onActualizarSolicitu
     const acciones = useGestionAcciones(solicitud.derivaciones?.[0], solicitud.estadoSolicitud);
     const { handlePostergar } = usePostergacion(solicitud, rutFuncionario, onActualizarSolicitud);
 
-    const isSubrogada = solicitud.subroganciaInfo && solicitud.subroganciaInfo.length > 0;
-    const subroganciaText = isSubrogada ? `(Subrogando a ${solicitud.subroganciaInfo[0].nombreDeptoSubrogado})` : '';
     const esNoLeida = solicitud.derivaciones?.[0]?.recepcionada === false && solicitud.estadoSolicitud !== 'ANULADA';
 
     return {
         handleVerAnulacion,
         acciones,
         handlePostergar,
-        isSubrogada,
-        subroganciaText,
         esNoLeida
     };
 };

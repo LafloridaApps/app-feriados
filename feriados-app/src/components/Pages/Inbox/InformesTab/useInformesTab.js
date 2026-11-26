@@ -1,11 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useUsuario } from '../../../../hooks/useUsuario';
 import axios from 'axios';
 import { BASE_URL } from '../../../../services/url';
 
-export const useInformesTab = () => {
-    const funcionario = useUsuario();
-    const codDeptoUsuario = funcionario?.codDepto || '';
+export const useInformesTab = (codDeptoUsuario) => {
 
     const [filtroDepto, setFiltroDepto] = useState('todos');
     const [filtroAnio, setFiltroAnio] = useState(new Date().getFullYear().toString());

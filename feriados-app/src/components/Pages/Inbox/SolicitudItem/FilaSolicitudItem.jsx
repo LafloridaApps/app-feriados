@@ -5,8 +5,6 @@ import AccionesSolicitudItem from './AccionesSolicitudItem';
 const FilaSolicitudItem = ({
     solicitud,
     esNoLeida,
-    isSubrogada,
-    subroganciaText,
     acciones,
     handlerEntrada,
     handlerVisar,
@@ -47,7 +45,6 @@ const FilaSolicitudItem = ({
             </td>
             <td className="text-truncate" style={{ maxWidth: '250px' }}>
                 <span className={`d-block text-dark ${esNoLeida ? 'fw-bolder' : 'fw-medium'}`}>{nombreFuncionario}</span>
-                {isSubrogada && <small className="d-block text-info fw-bold" style={{ fontSize: '0.75rem' }}>{subroganciaText}</small>}
             </td>
             <td>
                 <span className={`badge ${tipoSolicitud?.includes('FERIADO') ? 'bg-info bg-opacity-10 text-info border border-info-subtle' : 'bg-secondary bg-opacity-10 text-secondary border border-secondary-subtle'} px-2 py-1 ${esNoLeida ? 'fw-bold' : ''}`}>
