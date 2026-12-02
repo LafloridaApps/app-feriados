@@ -376,6 +376,9 @@ class Candidates:
         args.append(image_name(project, self.version))
         if project != 'app-feriados':
             args += SAFE_ARGS + [f'--server.port={host_port}'] + dependency_args(project, self.addresses)
+        if project == 'newsolicitudes':
+            # El candidato comparte la base de QA y sus montajes son de solo lectura.
+            args.append('--doc.contingencia.habilitada=false')
         docker(*args, capture=True, env=environment)
         self.local[project] = f'http://127.0.0.1:{host_port}'
 

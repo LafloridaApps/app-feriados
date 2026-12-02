@@ -41,6 +41,13 @@ export const subroganciaService = {
   
 };
 
+export const getBuzonesSubrogados = async (rut) => {
+  const { data } = await axios.get(`${BASE_URL}/solicitudes/subrogancia/buzones-activos`, {
+    params: { rut },
+  });
+  return data;
+};
+
 export const saveSubrogancia = async (subrogancia) => {
     try {
         const response = await axios.post(`${BASE_URL}/solicitudes/subrogancia/create`, subrogancia);

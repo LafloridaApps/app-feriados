@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { searchIsJefeByCodDeptoAndRut } from '../services/jefeService';
+import { getBuzonesJefatura } from '../services/departamentosService';
 
 export const useEsJefe = (codDepto, rut) => {
     const [esJefe, setEsJefe] = useState(false);
@@ -21,6 +22,11 @@ export const useEsJefe = (codDepto, rut) => {
                 const response = await searchIsJefeByCodDeptoAndRut(codDepto, rut);
                 setEsJefe(response.esJefe);
                 setEsDirector(response.esDirector);
+                if (response.esJefe) {
+                    void getBuzonesJefatura(rut).catch(() => {
+                        // La bandeja vuelve a consultar si falla la precarga.
+                    });
+                }
             } catch (err) {
                 setError(err);
                 setEsJefe(false);

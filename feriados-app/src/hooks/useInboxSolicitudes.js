@@ -9,7 +9,7 @@ const tieneFiltrosActivos = (filtros) => {
     return Object.values(filtros).some(v => v !== undefined && v !== null && v !== '');
 };
 
-export const useInboxSolicitudes = () => {
+export const useInboxSolicitudes = (codDepto, subrogado) => {
     const funcionario = useContext(UsuarioContext);
     const [solicitudes, setSolicitudes] = useState([]);
     const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
@@ -21,7 +21,6 @@ export const useInboxSolicitudes = () => {
     const [modoBusqueda, setModoBusqueda] = useState(false);
 
     const [noLeidas, setNoLeidas] = useState(false);
-    const [isSubrogante, setIsSubrogante] = useState(false);
     const [detalleAbiertoId, setDetalleAbiertoId] = useState(null);
     const anioActual = new Date().getFullYear();
     const [anioFiltro, setAnioFiltro] = useState(anioActual.toString());
@@ -48,10 +47,10 @@ export const useInboxSolicitudes = () => {
     }, []);
 
     const fetchBusqueda = useCallback(async () => {
-        if (!funcionario) return;
+        if (!codDepto || !funcionario) return;
         try {
             const { fechaFin, ...resto } = filtroAplicado;
-            const response = await buscarSolicitudes(funcionario.codDepto, {
+            const response = await buscarSolicitudes(codDepto, {
                 ...resto,
                 fechaTermino: fechaFin || undefined,
                 pageNumber: currentPage,
@@ -59,23 +58,19 @@ export const useInboxSolicitudes = () => {
             setTotalElements(response.totalElements);
             setTotalPages(response.totalPages);
             setSolicitudes(response.solicitudes || []);
-            setIsSubrogante(false);
         } catch (error) {
             console.error('Error al buscar solicitudes:', error);
         }
-    }, [funcionario, filtroAplicado, currentPage]);
+    }, [codDepto, funcionario, filtroAplicado, currentPage]);
 
     const fetchPermisos = useCallback(async () => {
-        if (!funcionario) return;
+        if (!codDepto || !funcionario) return;
 
         try {
-            const response = await getInboxSolicitudesByDepto(funcionario.codDepto, currentPage, funcionario.rut, { noLeidas, anio: anioFiltro });
+            const response = await getInboxSolicitudesByDepto(codDepto, currentPage, funcionario.rut, { noLeidas, anio: anioFiltro, subrogado });
             setTotalElements(response.totalElements);
             setTotalPages(response.totalPages);
             setSolicitudes(response.solicitudes);
-
-            const subrogante = response.solicitudes.some(s => s.subroganciaInfo && s.subroganciaInfo.length > 0);
-            setIsSubrogante(subrogante);
 
             const yearsFromResponse = [...new Set(response.solicitudes.map(s => {
                 const fecha = new Date(s.fechaSolicitud);
@@ -91,7 +86,7 @@ export const useInboxSolicitudes = () => {
         } catch (error) {
             console.error("Error al obtener funcionario:", error);
         }
-    }, [currentPage, funcionario, noLeidas, anioFiltro]);
+    }, [codDepto, currentPage, funcionario, noLeidas, anioFiltro, subrogado]);
 
     const handleActualizarSolicitud = async () => {
         if (modoBusqueda) {
@@ -155,7 +150,6 @@ export const useInboxSolicitudes = () => {
         currentPage,
         totalPages,
         totalElements,
-        isSubrogante,
         detalleAbiertoId,
         handleVerDetalleClick,
         fetchPermisos,

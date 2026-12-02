@@ -9,9 +9,10 @@ const api = axios.create({
 
 export const getInboxSolicitudesByDepto = async (codDepto, pageNumber, rut, filtros = {}) => {
     try {
-        const { noLeidas, anio } = filtros;
+        const { noLeidas, anio, subrogado } = filtros;
         const params = new URLSearchParams();
         params.append('rut', rut);
+        params.append('subrogado', String(subrogado));
 
         if (noLeidas) {
             params.append('noLeidas', 'true');

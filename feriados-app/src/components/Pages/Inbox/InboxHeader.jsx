@@ -1,12 +1,11 @@
 import PropTypes from 'prop-types';
 
-const InboxHeader = ({ isSubrogante, noLeidas, setNoLeidas, activeTab, setActiveTab, traslapesCount, isMobile, modoBusqueda }) => {
+const InboxHeader = ({ noLeidas, setNoLeidas, activeTab, setActiveTab, traslapesCount, isMobile, modoBusqueda }) => {
     return (
         <div className="card-header bg-white pt-3 pb-0 border-bottom">
             <div className="d-flex justify-content-between align-items-center mb-3">
                 <h5 className="mb-0 font-weight-bold text-primary">
                     {modoBusqueda ? 'Búsqueda de Solicitudes' : 'Bandeja de Solicitudes'}
-                    {isSubrogante && <span className='badge bg-info ms-2'>Subrogante</span>}
                     {modoBusqueda && <span className='badge bg-warning text-dark ms-2'>Búsqueda</span>}
                 </h5>
                 {!modoBusqueda && (
@@ -65,7 +64,6 @@ const InboxHeader = ({ isSubrogante, noLeidas, setNoLeidas, activeTab, setActive
 };
 
 InboxHeader.propTypes = {
-    isSubrogante: PropTypes.bool.isRequired,
     noLeidas: PropTypes.bool.isRequired,
     setNoLeidas: PropTypes.func.isRequired,
     activeTab: PropTypes.string.isRequired,
