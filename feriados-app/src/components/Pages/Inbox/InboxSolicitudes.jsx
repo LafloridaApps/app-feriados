@@ -28,6 +28,7 @@ const BandejaSolicitudes = ({ codDepto, subrogado }) => {
         handleFiltrarSolicitudes,
         handlePageChange,
         sortedItems,
+        errorBandeja,
         handlerEntrada,
         handlerVisar,
         handlerAprobar,
@@ -40,13 +41,13 @@ const BandejaSolicitudes = ({ codDepto, subrogado }) => {
     } = useInboxSolicitudes(codDepto, subrogado);
 
     const itemsToDisplay = useMemo(() => {
-        if (modoBusqueda || !noLeidas) return sortedItems;
+        if (!noLeidas) return sortedItems;
         return sortedItems.filter(solicitud => {
             const derivacionActiva = solicitud.derivaciones?.[0];
             const estado = (solicitud.estadoSolicitud || '').trim().toUpperCase();
             return derivacionActiva?.recepcionada === false && estado !== 'ANULADA' && estado !== 'RECHAZADA';
         });
-    }, [sortedItems, noLeidas, modoBusqueda]);
+    }, [sortedItems, noLeidas]);
 
     const traslapes = useTraslapes(sortedItems);
 
@@ -62,32 +63,34 @@ const BandejaSolicitudes = ({ codDepto, subrogado }) => {
     return (
         <div className="container-fluid">
             <FiltrosSolicitudes onFiltrar={handleFiltrarSolicitudes} />
-            {!modoBusqueda && (
-                <div className="d-flex justify-content-end mb-2">
-                    <div className="d-flex align-items-center gap-2">
-                        <label htmlFor="anioSelect" className="form-label mb-0 text-muted small fw-semibold">
-                            <i className="bi bi-calendar-date me-1"></i>Año
-                        </label>
-                        <select
-                            id="anioSelect"
-                            className="form-select form-select-sm"
-                            style={{ width: '100px' }}
-                            value={anioFiltro}
-                            onChange={handleAnioChange}
-                        >
-                            {aniosDisponibles.map(year => (
-                                <option key={year} value={year}>{year}</option>
-                            ))}
-                        </select>
-                    </div>
+            <div className="d-flex justify-content-end mb-2">
+                <div className="d-flex align-items-center gap-2">
+                    <label htmlFor="anioSelect" className="form-label mb-0 text-muted small fw-semibold">
+                        <i className="bi bi-calendar-date me-1"></i>Año
+                    </label>
+                    <select
+                        id="anioSelect"
+                        className="form-select form-select-sm"
+                        style={{ width: '100px' }}
+                        value={anioFiltro}
+                        onChange={handleAnioChange}
+                    >
+                        {aniosDisponibles.map(year => (
+                            <option key={year} value={year}>{year}</option>
+                        ))}
+                    </select>
                 </div>
-            )}
+            </div>
+            {errorBandeja && <p role="alert" className="alert alert-danger">{errorBandeja}</p>}
             <div className="row">
                 <div className="col-md-12">
                     <div className="card shadow-sm">
                         <InboxHeader
                             noLeidas={noLeidas}
-                            setNoLeidas={setNoLeidas}
+                            setNoLeidas={(activo) => {
+                                setNoLeidas(activo);
+                                handlePageChange(0);
+                            }}
                             activeTab={activeTab}
                             setActiveTab={setActiveTab}
                             traslapesCount={traslapes.length}

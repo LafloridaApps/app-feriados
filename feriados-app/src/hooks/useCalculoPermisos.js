@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import Swal from 'sweetalert2';
-import { calculoDiasAusar, calcularPrimerDiaDelMes, calcularPrimerDiaMesAnterior, calcularPrimerDiaDelMesEnSantiago } from '../services/utils';
+import { calculoDiasAusar, fechaFinPorSaldoHabil, calcularPrimerDiaDelMes, calcularPrimerDiaMesAnterior, calcularPrimerDiaDelMesEnSantiago } from '../services/utils';
 import { useDateValidation } from './useDateValidation';
 
 const MS_POR_DIA = 86400000;
@@ -30,11 +30,6 @@ export const useCalculoPermisos = ({
         fechasFeriadas, esHonorarios ? minDateInicio : undefined, diasCorridos,
     );
 
-    const parseDateAsLocal = (dateString) => {
-        const [year, month, day] = dateString.split('-').map(Number);
-        return new Date(year, month - 1, day);
-    };
-
     const calcularFechaFinPropuesta = useCallback((inicio, cantidadDias) => {
         if (!inicio || cantidadDias <= 0) return inicio;
         if (diasCorridos) {
@@ -43,27 +38,7 @@ export const useCalculoPermisos = ({
             return fecha.toISOString().slice(0, 10);
         }
 
-        const fecha = parseDateAsLocal(inicio);
-        let diasRestantes = cantidadDias - 1;
-        if (diasRestantes < 0) diasRestantes = 0;
-
-        const esDiaHabil = (d) => {
-            const dia = d.getDay();
-            const fechaStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-            return dia !== 0 && dia !== 6 && !fechasFeriadas.includes(fechaStr);
-        };
-
-        if (!esDiaHabil(fecha)) {
-            diasRestantes++;
-        }
-
-        while (diasRestantes > 0) {
-            fecha.setDate(fecha.getDate() + 1);
-            if (esDiaHabil(fecha)) {
-                diasRestantes--;
-            }
-        }
-        return fecha.toISOString().split("T")[0];
+        return fechaFinPorSaldoHabil(inicio, cantidadDias, fechasFeriadas);
     }, [fechasFeriadas, diasCorridos]);
 
     const yaTieneBloqueDiezDias = useCallback(() => {

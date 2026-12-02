@@ -5,23 +5,21 @@ const InboxHeader = ({ noLeidas, setNoLeidas, activeTab, setActiveTab, traslapes
         <div className="card-header bg-white pt-3 pb-0 border-bottom">
             <div className="d-flex justify-content-between align-items-center mb-3">
                 <h5 className="mb-0 font-weight-bold text-primary">
-                    {modoBusqueda ? 'Búsqueda de Solicitudes' : 'Bandeja de Solicitudes'}
-                    {modoBusqueda && <span className='badge bg-warning text-dark ms-2'>Búsqueda</span>}
+                    Bandeja de Solicitudes
+                    {modoBusqueda && <span className='badge bg-warning text-dark ms-2'>Filtrada</span>}
                 </h5>
-                {!modoBusqueda && (
-                    <div className="form-check">
-                        <input
-                            className="form-check-input"
-                            type="checkbox"
-                            id="noLeidas"
-                            checked={noLeidas}
-                            onChange={(e) => setNoLeidas(e.target.checked)}
-                        />
-                        <label className="form-check-label" htmlFor="noLeidas">
-                            No Leídas
-                        </label>
-                    </div>
-                )}
+                <div className="form-check">
+                    <input
+                        className="form-check-input"
+                        type="checkbox"
+                        id="noLeidas"
+                        checked={noLeidas}
+                        onChange={(e) => setNoLeidas(e.target.checked)}
+                    />
+                    <label className="form-check-label" htmlFor="noLeidas">
+                        No Leídas
+                    </label>
+                </div>
             </div>
             <ul className="nav nav-tabs border-bottom-0">
                 <li className="nav-item">

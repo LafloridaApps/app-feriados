@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import CambioDestino from './components/CambioDestino';
-import TrazabilidadCard from './components/TrazabilidadCard';
 import SearchSolicitud from './components/SearchSolicitud';
 import DetalleGestionSolicitud from './components/DetalleGestionSolicitud';
 import { useVisorSolicitudes } from './useVisorSolicitudes';
@@ -60,10 +59,10 @@ export const GestionSolicitudes = () => {
                     {solicitud && <div className="row g-4">
                         <div className="col-lg-5"><DetalleGestionSolicitud solicitud={solicitud} loading={loading} handleAnular={handleAnular} /></div>
                         <div className="col-lg-7">
-                            <TrazabilidadCard derivaciones={solicitud.derivaciones} cantidadDias={solicitud.cantidadDias} />
                             <CambioDestino key={solicitud.id || solicitud.idSolicitud}
                                 solicitudId={solicitud.id || solicitud.idSolicitud}
-                                derivaciones={solicitud.derivaciones} recargar={buscarSolicitud} />
+                                derivaciones={solicitud.derivaciones} cantidadDias={solicitud.cantidadDias}
+                                recargar={buscarSolicitud} />
                         </div>
                     </div>}
                 </div>

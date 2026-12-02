@@ -1,7 +1,6 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { UsuarioContext } from '../context/UsuarioContext';
 import { getInboxSolicitudesByDepto } from '../services/inboxSolicitudes';
-import { buscarSolicitudes } from '../services/busquedaService';
 import { useAccionesSolicitud } from './useAccionesSolicitud';
 import { useSolicitudesNoLeidas } from './useSolicitudesNoLeidas';
 
@@ -18,7 +17,9 @@ export const useInboxSolicitudes = (codDepto, subrogado) => {
     const [currentPage, setCurrentPage] = useState(0);
     const [totalPages, setTotalPages] = useState(null);
     const [totalElements, setTotalElements] = useState(null);
-    const [modoBusqueda, setModoBusqueda] = useState(false);
+    const [errorBandeja, setErrorBandeja] = useState('');
+    const [revision, setRevision] = useState(0);
+    const modoBusqueda = tieneFiltrosActivos(filtroAplicado);
 
     const [noLeidas, setNoLeidas] = useState(false);
     const [detalleAbiertoId, setDetalleAbiertoId] = useState(null);
@@ -46,54 +47,41 @@ export const useInboxSolicitudes = (codDepto, subrogado) => {
         };
     }, []);
 
-    const fetchBusqueda = useCallback(async () => {
-        if (!codDepto || !funcionario) return;
+    const fetchPermisos = useCallback(async (signal) => {
+        if (!codDepto || !funcionario?.rut) return;
+
+        setErrorBandeja('');
         try {
-            const { fechaFin, ...resto } = filtroAplicado;
-            const response = await buscarSolicitudes(codDepto, {
-                ...resto,
-                fechaTermino: fechaFin || undefined,
-                pageNumber: currentPage,
-            });
+            const response = await getInboxSolicitudesByDepto(codDepto, currentPage, funcionario.rut, {
+                ...filtroAplicado,
+                noLeidas,
+                subrogado,
+                anio: anioFiltro,
+            }, signal);
+            if (signal?.aborted) return;
+
+            const filas = response.solicitudes || [];
             setTotalElements(response.totalElements);
             setTotalPages(response.totalPages);
-            setSolicitudes(response.solicitudes || []);
-        } catch (error) {
-            console.error('Error al buscar solicitudes:', error);
-        }
-    }, [codDepto, funcionario, filtroAplicado, currentPage]);
+            setSolicitudes(filas);
 
-    const fetchPermisos = useCallback(async () => {
-        if (!codDepto || !funcionario) return;
-
-        try {
-            const response = await getInboxSolicitudesByDepto(codDepto, currentPage, funcionario.rut, { noLeidas, anio: anioFiltro, subrogado });
-            setTotalElements(response.totalElements);
-            setTotalPages(response.totalPages);
-            setSolicitudes(response.solicitudes);
-
-            const yearsFromResponse = [...new Set(response.solicitudes.map(s => {
-                const fecha = new Date(s.fechaSolicitud);
-                return fecha.getFullYear().toString();
-            }).filter(Boolean))];
-            if (yearsFromResponse.length > 0) {
-                setAniosDisponibles(prev => {
-                    const merged = [...new Set([...prev, ...yearsFromResponse])];
-                    return merged.sort((a, b) => b - a);
-                });
+            const anios = filas.filter(s => s.fechaSolicitud)
+                .map(s => new Date(s.fechaSolicitud).getFullYear())
+                .filter(Number.isFinite).map(String);
+            if (anios.length > 0) {
+                setAniosDisponibles(prev => [...new Set([...prev, ...anios])].sort((a, b) => b - a));
             }
-
         } catch (error) {
-            console.error("Error al obtener funcionario:", error);
+            if (signal?.aborted) return;
+            setSolicitudes([]);
+            setTotalPages(0);
+            setTotalElements(0);
+            setErrorBandeja(error.response?.data?.message || 'No se pudo cargar la bandeja.');
         }
-    }, [codDepto, currentPage, funcionario, noLeidas, anioFiltro, subrogado]);
+    }, [codDepto, subrogado, currentPage, funcionario, noLeidas, anioFiltro, filtroAplicado]);
 
-    const handleActualizarSolicitud = async () => {
-        if (modoBusqueda) {
-            await fetchBusqueda();
-        } else {
-            await fetchPermisos();
-        }
+    const handleActualizarSolicitud = () => {
+        setRevision(actual => actual + 1);
         refetch();
     };
 
@@ -106,41 +94,19 @@ export const useInboxSolicitudes = (codDepto, subrogado) => {
     }, [funcionario]);
 
     useEffect(() => {
-        if (modoBusqueda) {
-            void fetchBusqueda();
-        } else {
-            void fetchPermisos();
-        }
-    }, [fetchBusqueda, fetchPermisos, modoBusqueda]);
+        const abortador = new AbortController();
+        void fetchPermisos(abortador.signal);
+        return () => abortador.abort();
+    }, [fetchPermisos, revision]);
 
     const handleFiltrarSolicitudes = (filtros) => {
-        setFiltroAplicado(filtros);
+        setFiltroAplicado({ ...filtros, nombreSolicitante: filtros.nombreSolicitante?.trim() });
         setCurrentPage(0);
-        setModoBusqueda(tieneFiltrosActivos(filtros));
     };
 
     const handlePageChange = (newPage) => {
         setCurrentPage(newPage);
     };
-
-    const solicitudesFiltradas = useMemo(() => {
-        if (modoBusqueda) return solicitudes;
-        return solicitudes.filter(solicitud => {
-            const { fechaInicio, fechaFin, nombreSolicitante, rutSolicitante } = filtroAplicado;
-            if (Object.keys(filtroAplicado).length === 0) return true;
-
-            const fechaSolicitudObj = new Date(solicitud.fechaSolicitud);
-
-            const cumpleFechaInicio = !fechaInicio || fechaSolicitudObj >= new Date(fechaInicio);
-            const cumpleFechaFin = !fechaFin || fechaSolicitudObj <= new Date(fechaFin);
-            const cumpleNombre = !nombreSolicitante || solicitud.nombreFuncionario?.toLowerCase().includes(nombreSolicitante.toLowerCase());
-            const cumpleRut = !rutSolicitante || String(solicitud.rutSolicitante)?.includes(rutSolicitante);
-
-            return cumpleFechaInicio && cumpleFechaFin && cumpleNombre && cumpleRut;
-        });
-    }, [solicitudes, filtroAplicado, modoBusqueda]);
-
-    const sortedItems = solicitudesFiltradas;
 
     return {
         solicitudes,
@@ -156,11 +122,11 @@ export const useInboxSolicitudes = (codDepto, subrogado) => {
         handleActualizarSolicitud,
         handleFiltrarSolicitudes,
         handlePageChange,
-        sortedItems,
+        sortedItems: solicitudes,
+        errorBandeja,
         handlerEntrada,
         handlerVisar,
         handlerAprobar,
-        solicitudesFiltradas,
         noLeidas,
         setNoLeidas,
         anioFiltro,

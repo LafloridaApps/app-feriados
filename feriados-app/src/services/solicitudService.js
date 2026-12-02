@@ -80,7 +80,7 @@ export const getSolicitudesVisorPorRut = async (rut, page = 0) => {
 };
 
 export const getCambioDestino = async (solicitudId, signal) => {
-    const { data } = await api.get(`/${solicitudId}/cambio-destino`, {
+    const { data } = await axios.get(`${BASE_URL}/solicitudes/${solicitudId}/cambio-destino`, {
         signal,
         withCredentials: true,
     });
@@ -88,7 +88,7 @@ export const getCambioDestino = async (solicitudId, signal) => {
 };
 
 export const cambiarDestino = async (solicitudId, peticion) => {
-    await api.post(`/${solicitudId}/cambio-destino`, peticion, {
+    await axios.post(`${BASE_URL}/solicitudes/${solicitudId}/cambio-destino`, peticion, {
         withCredentials: true,
         headers: { 'X-Cambio-Destino': '1' },
     });

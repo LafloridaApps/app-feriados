@@ -7,29 +7,29 @@ const api = axios.create({
 });
 
 
-export const getInboxSolicitudesByDepto = async (codDepto, pageNumber, rut, filtros = {}) => {
-    try {
-        const { noLeidas, anio, subrogado } = filtros;
-        const params = new URLSearchParams();
-        params.append('rut', rut);
-        params.append('subrogado', String(subrogado));
+export const getInboxSolicitudesByDepto = async (codDepto, pageNumber, rut, filtros = {}, signal) => {
+    const { noLeidas, anio, subrogado, nombreSolicitante, rutSolicitante, fechaInicio, fechaFin } = filtros;
+    const params = new URLSearchParams();
+    params.append('rut', rut);
+    if (typeof subrogado === 'boolean') params.append('subrogado', String(subrogado));
 
-        if (noLeidas) {
-            params.append('noLeidas', 'true');
-        }
-
-        if (anio) {
-            params.append('anio', anio);
-        }
-
-        const url = `departamento/${codDepto}/page/${pageNumber}`;
-
-        const { data } = await api.get(url, { params });
-        return data;
-    } catch (error) {
-        console.error('Error al obtener las solicitudes del inbox:', error);
-        throw error;
+    if (noLeidas) {
+        params.append('noLeidas', 'true');
     }
+
+    if (anio) {
+        params.append('anio', anio);
+    }
+
+    if (nombreSolicitante?.trim()) params.append('nombreSolicitante', nombreSolicitante.trim());
+    if (rutSolicitante) params.append('rutSolicitante', rutSolicitante);
+    if (fechaInicio) params.append('fechaInicio', fechaInicio);
+    if (fechaFin) params.append('fechaTermino', fechaFin);
+
+    const url = `departamento/${codDepto}/page/${pageNumber}`;
+
+    const { data } = await api.get(url, { params, signal });
+    return data;
 };
 
 

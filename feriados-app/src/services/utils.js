@@ -1,4 +1,4 @@
-import { getTablaFeriados } from "./tablaFeriados";
+import { getTablaFeriados } from "./tablaFeriados.js";
 
 export function formatFecha(fechaIso) {
 	const fecha = new Date(fechaIso + "T00:00:00");
@@ -72,9 +72,7 @@ function contarDiasHabiles(inicio, totalDays, feriados) {
 	let current = new Date(inicio);
 
 	for (let i = 0; i < totalDays; i++) {
-		if (esDiaHabil(current, feriados)) {
-			count++;
-		}
+		count += valorJornadaHabil(current, feriados);
 		current.setDate(current.getDate() + 1);
 	}
 
@@ -82,12 +80,14 @@ function contarDiasHabiles(inicio, totalDays, feriados) {
 }
 
 function calcularDiasAdministrativo(diasHabiles, inicio, fin, feriados, jornadaInicio, jornadaFin, esMismoDia) {
+	const jornadaHabilInicio = valorJornadaHabil(inicio, feriados);
 	if (esMismoDia) {
+		if (jornadaHabilInicio === 0.5) return jornadaInicio === "PM" ? 0 : 0.5;
 		return calcularDiasAdministrativoMismoDia(jornadaInicio, jornadaFin);
 	}
 
-	const ajusteInicio = obtenerAjusteJornada(jornadaInicio, "PM", esDiaHabil(inicio, feriados));
-	const ajusteFin = obtenerAjusteJornada(jornadaFin, "AM", esDiaHabil(fin, feriados));
+	const ajusteInicio = obtenerAjusteJornada(jornadaInicio, "PM", jornadaHabilInicio > 0);
+	const ajusteFin = obtenerAjusteJornada(jornadaFin, "AM", valorJornadaHabil(fin, feriados) === 1);
 
 	return diasHabiles - ajusteInicio - ajusteFin;
 }
@@ -106,10 +106,46 @@ function calcularDiasAdministrativoMismoDia(jornadaInicio, jornadaFin) {
 	}
 }
 
+function fechaLocalIso(date) {
+	const mes = String(date.getMonth() + 1).padStart(2, "0");
+	const dia = String(date.getDate()).padStart(2, "0");
+	return `${date.getFullYear()}-${mes}-${dia}`;
+}
+
 function esDiaHabil(date, feriados) {
-	const dia = date.getDay(); // 0 = domingo, 6 = sábado
-	const fechaStr = date.toISOString().split("T")[0];
-	return dia !== 0 && dia !== 6 && !feriados.includes(fechaStr);
+	const dia = date.getDay();
+	return dia !== 0 && dia !== 6 && !feriados.includes(fechaLocalIso(date));
+}
+
+function valorJornadaHabil(fecha, feriados) {
+	if (!esDiaHabil(fecha, feriados)) return 0;
+	const dia = fecha.getDate();
+	if (fecha.getMonth() !== 11 || dia === 25) return 1;
+
+	const limite = dia < 25 ? 25 : 32;
+	const posterior = new Date(fecha);
+	for (let siguiente = dia + 1; siguiente < limite; siguiente++) {
+		posterior.setDate(siguiente);
+		if (esDiaHabil(posterior, feriados)) return 1;
+	}
+	return 0.5;
+}
+
+export function fechaFinPorSaldoHabil(inicio, saldo, feriados = []) {
+	const fecha = parseDateAsLocal(inicio);
+	let fechaFin = inicio;
+	let diasRestantes = saldo;
+
+	while (diasRestantes > 0) {
+		const jornada = valorJornadaHabil(fecha, feriados);
+		if (jornada > diasRestantes) break;
+		if (jornada > 0) {
+			diasRestantes -= jornada;
+			fechaFin = fechaLocalIso(fecha);
+		}
+		fecha.setDate(fecha.getDate() + 1);
+	}
+	return fechaFin;
 }
 
 export const obtenerFeriados = async () => {

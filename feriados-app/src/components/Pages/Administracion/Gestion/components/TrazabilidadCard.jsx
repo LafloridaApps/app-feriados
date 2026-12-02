@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import React from 'react';
 
-const TrazabilidadCard = ({ derivaciones, cantidadDias }) => {
+const TrazabilidadCard = ({ derivaciones, cantidadDias, derivacionEditable, editorAbierto, abrirEditor, children }) => {
     const unidadDias = cantidadDias === 1 ? 'día' : 'días';
 
     return (
@@ -26,7 +26,20 @@ const TrazabilidadCard = ({ derivaciones, cantidadDias }) => {
                             derivaciones.map((d) => (
                                 <tr key={d.id}>
                                     <td>{new Date(d.fechaDerivacion).toLocaleDateString()}</td>
-                                    <td>{d.nombreDepartamento}</td>
+                                    <td>
+                                        {d.id === derivacionEditable ? (
+                                            <>
+                                                <button type="button" className="btn btn-link text-start p-0"
+                                                    aria-expanded={editorAbierto} aria-controls="editor-destino"
+                                                    aria-label={`Cambiar destino de ${d.nombreDepartamento}`}
+                                                    onClick={abrirEditor}>
+                                                    {d.nombreDepartamento}
+                                                    <i className="bi bi-pencil-square ms-2" aria-hidden="true" />
+                                                </button>
+                                                {children}
+                                            </>
+                                        ) : d.nombreDepartamento}
+                                    </td>
                                     <td><span className={`badge bg-${d.estadoDerivacion === 'FINALIZADA' ? 'success' : 'warning'}`}>{d.estadoDerivacion}</span></td>
                                     <td className={d.recepcionada ? 'recepcionado-si' : 'recepcionado-no'}>{d.recepcionada ? 'Sí' : 'No'}</td>
                                 </tr>
@@ -44,6 +57,10 @@ const TrazabilidadCard = ({ derivaciones, cantidadDias }) => {
 TrazabilidadCard.propTypes = {
     derivaciones: PropTypes.array,
     cantidadDias: PropTypes.number,
+    derivacionEditable: PropTypes.number,
+    editorAbierto: PropTypes.bool,
+    abrirEditor: PropTypes.func,
+    children: PropTypes.node,
 };
 
 
