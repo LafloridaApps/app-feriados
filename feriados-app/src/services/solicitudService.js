@@ -78,3 +78,18 @@ export const getSolicitudesVisorPorRut = async (rut, page = 0) => {
     const { data } = await api.get('/rut', { params: { rut, page, size: 10 } });
     return data;
 };
+
+export const getCambioDestino = async (solicitudId, signal) => {
+    const { data } = await api.get(`/${solicitudId}/cambio-destino`, {
+        signal,
+        withCredentials: true,
+    });
+    return data;
+};
+
+export const cambiarDestino = async (solicitudId, peticion) => {
+    await api.post(`/${solicitudId}/cambio-destino`, peticion, {
+        withCredentials: true,
+        headers: { 'X-Cambio-Destino': '1' },
+    });
+};

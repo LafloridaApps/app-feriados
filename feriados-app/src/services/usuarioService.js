@@ -22,7 +22,10 @@ export const listarUsuarios = async () => {
 export const guardarUsuario = async (usuario) => {
 
     try {
-        const response = await api.post('/crear-o-actualizar', usuario)
+        const response = await api.post('/crear-o-actualizar', usuario, {
+            withCredentials: true,
+            headers: { 'X-Administrar-Usuarios': '1' },
+        })
         return response;
     } catch (error) {
         console.log(error);
